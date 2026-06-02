@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'profile_screen.dart';
-import 'add_report_screen.dart';
+import 'report_screen.dart';
 import 'auth_screens.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -26,7 +26,7 @@ class _HomeScreenState extends State<HomeScreen> {
     // pindah ke halaman nambah laporan
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => const AddReportScreen()),
+      MaterialPageRoute(builder: (context) => const ReportScreen()),
     );
   }
 

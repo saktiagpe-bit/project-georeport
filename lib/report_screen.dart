@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
 
-class AddReportScreen extends StatefulWidget {
-  const AddReportScreen({super.key});
+class ReportScreen extends StatefulWidget {
+  const ReportScreen({super.key});
 
   @override
-  State<AddReportScreen> createState() => _AddReportScreenState();
+  State<ReportScreen> createState() => _ReportScreenState();
 }
 
-class _AddReportScreenState extends State<AddReportScreen> {
+class _ReportScreenState extends State<ReportScreen> {
   
   //fungsi buat dijalanin pas tombol kirim di paling bawah diklik
   void _submitLaporan() {
