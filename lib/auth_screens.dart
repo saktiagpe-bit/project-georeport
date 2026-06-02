@@ -194,6 +194,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   
   // controller untuk menangkap setiap ketikan kolom registrasi
   final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _ttlController = TextEditingController(); // controller baru untuk tempat tanggal lahir
   final TextEditingController _nikController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
@@ -204,6 +205,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   void dispose() {
     _nameController.dispose();
+    _ttlController.dispose(); // dispose controller baru agar hemat memori
     _nikController.dispose();
     _emailController.dispose();
     _phoneController.dispose();
@@ -227,6 +229,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       // masukkan data baru hasil ketikan warga ke dalam list data lokal
       MockDatabase.users.add({
         'nama': _nameController.text, // ngambil isi teks nama
+        'ttl': _ttlController.text, // menyimpan data tempat tanggal lahir baru ke database
         'email': _emailController.text, // ngambil isi teks email
         'domisili': 'Bandung', // ini dibikin statis aja dulu
         'nik': _nikController.text, // ngambil isi teks nik
@@ -274,6 +277,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 // manggil fungsi bikinan di bawah buat ngerender kolom satu-satu biar kodingan ga kepanjangan
                 _buildInputField('Nama Lengkap', 'Masukkan nama lengkap Anda', _nameController),
+                _buildInputField('Tempat, Tanggal Lahir', 'TTL Sesuai KTP/KK', _ttlController), // kolom tambahan baru di bawah nama lengkap
                 _buildInputField('Nomor Induk', 'NIK Sesuai Kartu Keluarga, KTP', _nikController),
                 _buildInputField('Email', 'Email', _emailController),
                 _buildInputField('No. Telepon', 'Masukkan nomor telepon anda', _phoneController),
