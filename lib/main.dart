@@ -3,7 +3,7 @@ import 'auth_screens.dart'; // Perbaikan impor agar kelas LoginScreen terdeteksi
 
 void main() {
   runApp(const MyApp());
-}
+} //jalanin class appnya
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key}); // Diperbarui ke super parameter
@@ -17,7 +17,7 @@ class MyApp extends StatelessWidget {
         primarySwatch: Colors.blue,
         fontFamily: 'Sans-Serif',
       ),
-      home: const LoginScreen(),
+      home: const LoginScreen(), //biar halaman yg muncl pertama login screen
     );
   }
 }
