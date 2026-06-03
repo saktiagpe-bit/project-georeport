@@ -12,7 +12,7 @@ class MockDatabase {
       'nik': '32991341977410',
       'phone': '089492874838',
       'address': 'Kelurahan Manakah'
-    }
+    }//database sementara buat nyimpen data regist
   ];
 }
 
@@ -22,11 +22,11 @@ class LoginScreen extends StatefulWidget {
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
-}
+}// stateful biar bisa nangkep inputan user dan validasi formnya
 
 class _LoginScreenState extends State<LoginScreen> {
 
-  final _formKey = GlobalKey<FormState>(); 
+  final _formKey = GlobalKey<FormState>();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
@@ -195,6 +195,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   // controller untuk menangkap setiap ketikan kolom registrasi
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _ttlController = TextEditingController(); // controller baru untuk tempat tanggal lahir
+  final TextEditingController _tempatLahirController = TextEditingController(); // controller baru khusus tempat lahir
+  final TextEditingController _tanggalLahirController = TextEditingController(); // controller baru khusus tanggal lahir
   final TextEditingController _nikController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
@@ -206,12 +208,56 @@ class _RegisterScreenState extends State<RegisterScreen> {
   void dispose() {
     _nameController.dispose();
     _ttlController.dispose(); // dispose controller baru agar hemat memori
+    _tempatLahirController.dispose(); // dispose controller tempat lahir baru
+    _tanggalLahirController.dispose(); // dispose controller tanggal lahir baru
     _nikController.dispose();
     _emailController.dispose();
     _phoneController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
+  }
+
+  // fungsi tambahan pembantu untuk memicu pemilih kalender (date picker)
+  Future<void> _selectTanggalLahir(BuildContext context) async {
+    DateTime initialDate = DateTime(2000, 1, 1);
+    DateTime firstDate = DateTime(1940);
+    DateTime lastDate = DateTime.now();
+
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: initialDate,
+      firstDate: firstDate,
+      lastDate: lastDate,
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: Color(0xFF1A64F2), // menyamakan tema warna biru aplikasi
+              onPrimary: Colors.white,
+              onSurface: Colors.black,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (picked != null) {
+      setState(() {
+        // format tampilan: tanggal-bulan-tahun eksekusi langsung ke field
+        _tanggalLahirController.text = "${picked.day} ${_getNamaBulan(picked.month)} ${picked.year}";
+      });
+    }
+  }
+
+  // fungsi pembantu konversi nomor bulan menjadi string teks bahasa indonesia
+  String _getNamaBulan(int month) {
+    List<String> namaBulan = [
+      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    ];
+    return namaBulan[month - 1];
   }
 
   // fungsi yang dijalanin pas tombol daftar diklik
@@ -230,6 +276,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
       MockDatabase.users.add({
         'nama': _nameController.text, // ngambil isi teks nama
         'ttl': _ttlController.text, // menyimpan data tempat tanggal lahir baru ke database
+        'tempat_lahir': _tempatLahirController.text, // menyimpan data tempat lahir baru secara terpisah
+        'tanggal_lahir': _tanggalLahirController.text, // menyimpan data tanggal lahir baru secara terpisah
         'email': _emailController.text, // ngambil isi teks email
         'domisili': 'Bandung', // ini dibikin statis aja dulu
         'nik': _nikController.text, // ngambil isi teks nik
@@ -277,6 +325,35 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 // manggil fungsi bikinan di bawah buat ngerender kolom satu-satu biar kodingan ga kepanjangan
                 _buildInputField('Nama Lengkap', 'Masukkan nama lengkap Anda', _nameController),
+                _buildInputField('Tempat Lahir', 'Masukkan Tempat Lahir Sesuai KTP/KK', _tempatLahirController), // kolom tempat lahir baru
+                
+                // wadah input field khusus tanggal lahir menggunakan kalender date picker asli
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Tanggal Lahir', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                      const SizedBox(height: 6),
+                      TextFormField(
+                        controller: _tanggalLahirController,
+                        readOnly: true, // mencegah keyboard standar mengetik manual
+                        onTap: () => _selectTanggalLahir(context), // menampilkan kalender saat diklik
+                        validator: (value) => value!.isEmpty ? 'Bidang ini wajib diisi' : null,
+                        decoration: InputDecoration(
+                          hintText: 'Pilih tanggal lahir Anda',
+                          hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
+                          filled: true,
+                          fillColor: const Color(0xFFF3F4F6),
+                          suffixIcon: const Icon(Icons.calendar_month, color: Color(0xFF1A64F2)), // ikon indikator kalender
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                
                 _buildInputField('Tempat, Tanggal Lahir', 'TTL Sesuai KTP/KK', _ttlController), // kolom tambahan baru di bawah nama lengkap
                 _buildInputField('Nomor Induk', 'NIK Sesuai Kartu Keluarga, KTP', _nikController),
                 _buildInputField('Email', 'Email', _emailController),
